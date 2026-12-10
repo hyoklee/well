@@ -1,0 +1,9 @@
+{"mode":"curl","rep":1,"get_s":15.799,"bytes":26533618080}
+{"mode":"cae_seq","rep":1,"get_s":81.279,"transfers":68,"prefetch":""}
+{"mode":"cae_pf","rep":1,"get_s":201.335,"transfers":68,"prefetch":"prefetched 57 of 68 web sources with 8 jobs in 131.2 s"}
+{"mode":"cae_pf","rep":2,"get_s":37.143,"transfers":68,"prefetch":"prefetched 68 of 68 web sources with 8 jobs in 9.1 s"}
+{"mode":"curl","rep":2,"get_s":16.712,"bytes":26533618080}
+{"mode":"cae_seq","rep":2,"get_s":125.46,"transfers":31,"prefetch":""}
+{"mode":"cae_seq","rep":3,"get_s":135.654,"transfers":68,"prefetch":""}
+{"mode":"cae_pf","rep":3,"get_s":231.133,"transfers":68,"prefetch":"prefetched 57 of 68 web sources with 8 jobs in 162.2 s"}
+{"mode":"curl","rep":3,"get_s":23.442,"bytes":26533618080}

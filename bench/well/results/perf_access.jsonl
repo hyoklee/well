@@ -1,0 +1,14 @@
+{"mode":"posix","rep":1,"download_s":15.774,"analysis_s":217.973,"total_s":233.747,"bytes":26533628341,"inner":{"read_s": 6.484, "total_s": 217.565}}
+{"mode":"cte","rep":1,"ingest_s":92.52,"transfers":68,"analysis_s":232.501,"total_s":325.021,"inner":{"read_s": 11.907, "total_s": 231.905}}
+{"mode":"check","rep":1,"identical":true}
+{"mode":"posix","rep":2,"download_s":14.902,"analysis_s":223.955,"total_s":238.857,"bytes":26533628340,"inner":{"read_s": 8.386, "total_s": 220.7}}
+{"mode":"cte","rep":2,"ingest_s":77.498,"transfers":68,"analysis_s":302.923,"total_s":380.421,"inner":{"read_s": 32.854, "total_s": 302.255}}
+{"mode":"check","rep":2,"identical":true}
+{"mode":"posix","rep":3,"download_s":33.808,"analysis_s":219.397,"total_s":253.205,"bytes":26533628340,"inner":{"read_s": 7.501, "total_s": 218.337}}
+{"mode":"cte","rep":3,"ingest_s":82.033,"transfers":68,"analysis_s":224.46,"total_s":306.493,"inner":{"read_s": 11.751, "total_s": 223.295}}
+{"mode":"check","rep":3,"identical":true}
+{"mode":"warm","rep":1,"posix_analysis_s":218.862,"cte_analysis_s":221.941,"posix_inner":{"read_s": 9.533, "total_s": 218.155},"cte_inner":{"read_s": 11.838, "total_s": 221.563}}
+{"mode":"warm","rep":2,"posix_analysis_s":224.652,"cte_analysis_s":222.646,"posix_inner":{"read_s": 8.998, "total_s": 224.273},"cte_inner":{"read_s": 11.629, "total_s": 222.339}}
+{"mode":"warm","rep":3,"posix_analysis_s":219.0,"cte_analysis_s":221.632,"posix_inner":{"read_s": 7.947, "total_s": 218.598},"cte_inner":{"read_s": 11.474, "total_s": 221.297}}
+{"mode":"warm","rep":4,"posix_analysis_s":217.767,"cte_analysis_s":223.632,"posix_inner":{"read_s": 7.619, "total_s": 217.408},"cte_inner":{"read_s": 11.286, "total_s": 223.281}}
+{"mode":"warm","rep":5,"posix_analysis_s":217.771,"cte_analysis_s":222.975,"posix_inner":{"read_s": 7.84, "total_s": 217.172},"cte_inner":{"read_s": 11.306, "total_s": 222.218}}
