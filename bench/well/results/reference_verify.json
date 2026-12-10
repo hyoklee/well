@@ -1,0 +1,554 @@
+{
+ "turbulent_radiative_layer_2D": {
+  "files": 9,
+  "test_trajectories": 9,
+  "steps": [
+   101
+  ],
+  "resolution": [
+   [
+    128,
+    384
+   ]
+  ],
+  "dtypes": [
+   "float32"
+  ],
+  "nonfinite_values": 0,
+  "time_rows_nonuniform_gt5pct": 0,
+  "time_rows_with_repeated_or_decreasing_stamp": 0,
+  "table1": {
+   "resolution": [
+    128,
+    384
+   ],
+   "n_steps": 101,
+   "n_traj_all_splits": 90,
+   "test_fraction": 0.1
+  },
+  "persistence_one_step_vrmse": 0.5755,
+  "persistence_per_field": {
+   "t0_fields/density": 0.2743,
+   "t0_fields/pressure": 1.1261,
+   "t1_fields/velocity": 0.4507
+  },
+  "persistence_rollout_vrmse": {
+   "6:12": 1.1736,
+   "13:30": 1.5805
+  },
+  "table2": {
+   "FNO": 0.5001,
+   "TFNO": 0.5016,
+   "U-net": 0.2418,
+   "CNextU-net": 0.1956
+  },
+  "table2_best": "CNextU-net",
+  "models_worse_than_persistence": [],
+  "table3": {
+   "FNO": {
+    "6:12": 1.79,
+    "13:30": 3.54
+   },
+   "TFNO": {
+    "6:12": 6.01,
+    "13:30": 10
+   },
+   "U-net": {
+    "6:12": 0.66,
+    "13:30": 1.04
+   },
+   "CNextU-net": {
+    "6:12": 0.54,
+    "13:30": 1.01
+   }
+  },
+  "stats_yaml_vs_test": {
+   "t0_fields/density": {
+    "test_mean": 34.87411,
+    "stats_mean": 34.847,
+    "test_std": 44.15831,
+    "stats_std": 44.284
+   },
+   "t0_fields/pressure": {
+    "test_mean": 0.942,
+    "stats_mean": 0.94475,
+    "test_std": 0.06251,
+    "stats_std": 0.06097
+   },
+   "t1_fields/velocity[0]": {
+    "test_mean": 0.00624,
+    "stats_mean": 0.00617,
+    "test_std": 0.04184,
+    "stats_std": 0.04176
+   },
+   "t1_fields/velocity[1]": {
+    "test_mean": -0.02573,
+    "stats_mean": -0.02465,
+    "test_std": 0.04106,
+    "stats_std": 0.04009
+   }
+  },
+  "timings": {
+   "read_s": 0.226,
+   "total_s": 6.898
+  }
+ },
+ "helmholtz_staircase": {
+  "files": 16,
+  "test_trajectories": 48,
+  "steps": [
+   50
+  ],
+  "resolution": [
+   [
+    1024,
+    256
+   ]
+  ],
+  "dtypes": [
+   "float32"
+  ],
+  "nonfinite_values": 0,
+  "time_rows_nonuniform_gt5pct": 0,
+  "time_rows_with_repeated_or_decreasing_stamp": 0,
+  "table1": {
+   "resolution": [
+    1024,
+    256
+   ],
+   "n_steps": 50,
+   "n_traj_all_splits": 512,
+   "test_fraction": 0.094
+  },
+  "persistence_one_step_vrmse": 0.1536,
+  "persistence_per_field": {
+   "t0_fields/pressure_im": 0.1527,
+   "t0_fields/pressure_re": 0.1545
+  },
+  "persistence_rollout_vrmse": {
+   "6:12": 1.245,
+   "13:30": 2.1808
+  },
+  "table2": {
+   "FNO": 0.00046,
+   "TFNO": 0.00346,
+   "U-net": 0.01931,
+   "CNextU-net": 0.02758
+  },
+  "table2_best": "FNO",
+  "models_worse_than_persistence": [],
+  "table3": {
+   "FNO": {
+    "6:12": 0.002,
+    "13:30": 0.003
+   },
+   "TFNO": {
+    "6:12": 0.011,
+    "13:30": 0.019
+   },
+   "U-net": {
+    "6:12": 0.057,
+    "13:30": 0.097
+   },
+   "CNextU-net": {
+    "6:12": 0.11,
+    "13:30": 0.194
+   }
+  },
+  "stats_yaml_vs_test": {
+   "t0_fields/pressure_im": {
+    "test_mean": 0.00106,
+    "stats_mean": 0.00106,
+    "test_std": 0.20214,
+    "stats_std": 0.19992
+   },
+   "t0_fields/pressure_re": {
+    "test_mean": 8e-05,
+    "stats_mean": 7e-05,
+    "test_std": 0.20188,
+    "stats_std": 0.19963
+   }
+  },
+  "timings": {
+   "read_s": 1.28,
+   "total_s": 20.152
+  }
+ },
+ "viscoelastic_instability": {
+  "files": 7,
+  "test_trajectories": 22,
+  "steps": [
+   20,
+   60
+  ],
+  "resolution": [
+   [
+    512,
+    512
+   ]
+  ],
+  "dtypes": [
+   "float32"
+  ],
+  "nonfinite_values": 0,
+  "time_rows_nonuniform_gt5pct": 0,
+  "time_rows_with_repeated_or_decreasing_stamp": 8,
+  "table1": {
+   "resolution": [
+    512,
+    512
+   ],
+   "n_steps": null,
+   "n_traj_all_splits": 260,
+   "test_fraction": 0.085
+  },
+  "persistence_one_step_vrmse": 1.0331,
+  "persistence_per_field": {
+   "t0_fields/c_zz": 0.6003,
+   "t0_fields/pressure": 1.4269,
+   "t1_fields/velocity": 0.7575,
+   "t2_fields/C": 1.1805
+  },
+  "persistence_rollout_vrmse": {
+   "6:12": 1.013,
+   "13:30": 0.9952
+  },
+  "table2": {
+   "FNO": 0.7116,
+   "TFNO": 0.6999,
+   "U-net": 4.2986,
+   "CNextU-net": 0.9368
+  },
+  "table2_best": "TFNO",
+  "models_worse_than_persistence": [
+   "U-net"
+  ],
+  "table3": {
+   "FNO": {
+    "6:12": 4.11,
+    "13:30": null
+   },
+   "TFNO": {
+    "6:12": 0.93,
+    "13:30": null
+   },
+   "U-net": {
+    "6:12": 0.89,
+    "13:30": null
+   },
+   "CNextU-net": {
+    "6:12": 0.52,
+    "13:30": null
+   }
+  },
+  "stats_yaml_vs_test": {
+   "t0_fields/c_zz": {
+    "test_mean": 0.55932,
+    "stats_mean": 0.55936,
+    "test_std": 0.21664,
+    "stats_std": 0.21646
+   },
+   "t0_fields/pressure": {
+    "test_mean": -5e-05,
+    "stats_mean": -5e-05,
+    "test_std": 0.00689,
+    "stats_std": 0.00679
+   },
+   "t1_fields/velocity[0]": {
+    "test_mean": 0.99804,
+    "stats_mean": 0.99804,
+    "test_std": 0.40965,
+    "stats_std": 0.4108
+   },
+   "t1_fields/velocity[1]": {
+    "test_mean": 0.0,
+    "stats_mean": -0.0,
+    "test_std": 0.01062,
+    "stats_std": 0.01061
+   },
+   "t2_fields/C[0]": {
+    "test_mean": 1953.84971,
+    "stats_mean": 1961.1,
+    "test_std": 1200.89913,
+    "stats_std": 1201.3
+   },
+   "t2_fields/C[1]": {
+    "test_mean": -0.39933,
+    "stats_mean": -0.27848,
+    "test_std": 152.24806,
+    "stats_std": 148.67
+   },
+   "t2_fields/C[2]": {
+    "test_mean": -0.39933,
+    "stats_mean": -0.27848,
+    "test_std": 152.24806,
+    "stats_std": 148.67
+   },
+   "t2_fields/C[3]": {
+    "test_mean": 10.31777,
+    "stats_mean": 9.8888,
+    "test_std": 33.8826,
+    "stats_std": 33.141
+   }
+  },
+  "timings": {
+   "read_s": 1.455,
+   "total_s": 51.312
+  }
+ },
+ "active_matter": {
+  "files": 21,
+  "test_trajectories": 26,
+  "steps": [
+   81
+  ],
+  "resolution": [
+   [
+    256,
+    256
+   ]
+  ],
+  "dtypes": [
+   "float32"
+  ],
+  "nonfinite_values": 0,
+  "time_rows_nonuniform_gt5pct": 0,
+  "time_rows_with_repeated_or_decreasing_stamp": 0,
+  "table1": {
+   "resolution": [
+    256,
+    256
+   ],
+   "n_steps": 81,
+   "n_traj_all_splits": 360,
+   "test_fraction": 0.072
+  },
+  "persistence_one_step_vrmse": 0.3627,
+  "persistence_per_field": {
+   "t0_fields/concentration": 0.1541,
+   "t1_fields/velocity": 0.2473,
+   "t2_fields/D": 0.4046,
+   "t2_fields/E": 0.4306
+  },
+  "persistence_rollout_vrmse": {
+   "6:12": 1.4273,
+   "13:30": 1.7626
+  },
+  "table2": {
+   "FNO": 0.2623,
+   "TFNO": 0.2572,
+   "U-net": 0.1034,
+   "CNextU-net": 0.0474
+  },
+  "table2_best": "CNextU-net",
+  "models_worse_than_persistence": [],
+  "table3": {
+   "FNO": {
+    "6:12": 10,
+    "13:30": 10
+   },
+   "TFNO": {
+    "6:12": 7.52,
+    "13:30": 4.72
+   },
+   "U-net": {
+    "6:12": 2.53,
+    "13:30": 2.62
+   },
+   "CNextU-net": {
+    "6:12": 2.11,
+    "13:30": 2.71
+   }
+  },
+  "stats_yaml_vs_test": {
+   "t0_fields/concentration": {
+    "test_mean": 1.0,
+    "stats_mean": 1.0,
+    "test_std": 0.00287,
+    "stats_std": 0.00295
+   },
+   "t1_fields/velocity[0]": {
+    "test_mean": -0.0,
+    "stats_mean": -0.0,
+    "test_std": 0.52061,
+    "stats_std": 0.57718
+   },
+   "t1_fields/velocity[1]": {
+    "test_mean": 0.0,
+    "stats_mean": 0.0,
+    "test_std": 0.51329,
+    "stats_std": 0.56706
+   },
+   "t2_fields/D[0]": {
+    "test_mean": 0.49612,
+    "stats_mean": 0.50184,
+    "test_std": 0.31977,
+    "stats_std": 0.32013
+   },
+   "t2_fields/D[1]": {
+    "test_mean": -0.00632,
+    "stats_mean": -0.00622,
+    "test_std": 0.32592,
+    "stats_std": 0.33105
+   },
+   "t2_fields/D[2]": {
+    "test_mean": -0.00632,
+    "stats_mean": -0.00622,
+    "test_std": 0.32592,
+    "stats_std": 0.33105
+   },
+   "t2_fields/D[3]": {
+    "test_mean": 0.50388,
+    "stats_mean": 0.49816,
+    "test_std": 0.31977,
+    "stats_std": 0.32018
+   },
+   "t2_fields/E[0]": {
+    "test_mean": -0.0,
+    "stats_mean": 0.0,
+    "test_std": 0.40388,
+    "stats_std": 0.4073
+   },
+   "t2_fields/E[1]": {
+    "test_mean": 0.0,
+    "stats_mean": 0.0,
+    "test_std": 0.41632,
+    "stats_std": 0.43216
+   },
+   "t2_fields/E[2]": {
+    "test_mean": 0.0,
+    "stats_mean": 0.0,
+    "test_std": 0.41632,
+    "stats_std": 0.43216
+   },
+   "t2_fields/E[3]": {
+    "test_mean": 0.0,
+    "stats_mean": -0.0,
+    "test_std": 0.40388,
+    "stats_std": 0.4073
+   }
+  },
+  "timings": {
+   "read_s": 1.657,
+   "total_s": 61.656
+  }
+ },
+ "MHD_64": {
+  "files": 10,
+  "test_trajectories": 10,
+  "steps": [
+   100
+  ],
+  "resolution": [
+   [
+    64,
+    64,
+    64
+   ]
+  ],
+  "dtypes": [
+   "float32"
+  ],
+  "nonfinite_values": 0,
+  "time_rows_nonuniform_gt5pct": 0,
+  "time_rows_with_repeated_or_decreasing_stamp": 0,
+  "table1": {
+   "resolution": [
+    64,
+    64,
+    64
+   ],
+   "n_steps": 100,
+   "n_traj_all_splits": 100,
+   "test_fraction": 0.1
+  },
+  "persistence_one_step_vrmse": 0.4183,
+  "persistence_per_field": {
+   "t0_fields/density": 0.5612,
+   "t1_fields/magnetic_field": 0.4692,
+   "t1_fields/velocity": 0.3196
+  },
+  "persistence_rollout_vrmse": {
+   "6:12": 1.1686,
+   "13:30": 1.3439
+  },
+  "table2": {
+   "FNO": 0.3605,
+   "TFNO": 0.3561,
+   "U-net": 0.1798,
+   "CNextU-net": 0.1633
+  },
+  "table2_best": "CNextU-net",
+  "models_worse_than_persistence": [],
+  "table3": {
+   "FNO": {
+    "6:12": 1.24,
+    "13:30": 1.61
+   },
+   "TFNO": {
+    "6:12": 1.25,
+    "13:30": 1.81
+   },
+   "U-net": {
+    "6:12": 1.65,
+    "13:30": 4.66
+   },
+   "CNextU-net": {
+    "6:12": 1.3,
+    "13:30": 2.23
+   }
+  },
+  "stats_yaml_vs_test": {
+   "t0_fields/density": {
+    "test_mean": 1.00117,
+    "stats_mean": 1.0015,
+    "test_std": 0.86401,
+    "stats_std": 0.8923
+   },
+   "t1_fields/magnetic_field[0]": {
+    "test_mean": 0.55063,
+    "stats_mean": 0.5333,
+    "test_std": 0.52803,
+    "stats_std": 0.5287
+   },
+   "t1_fields/magnetic_field[1]": {
+    "test_mean": 0.0,
+    "stats_mean": 0.0,
+    "test_std": 0.31616,
+    "stats_std": 0.3171
+   },
+   "t1_fields/magnetic_field[2]": {
+    "test_mean": 0.0,
+    "stats_mean": 0.0,
+    "test_std": 0.31909,
+    "stats_std": 0.3201
+   },
+   "t1_fields/velocity[0]": {
+    "test_mean": 0.00523,
+    "stats_mean": 0.0096,
+    "test_std": 0.4913,
+    "stats_std": 0.4852
+   },
+   "t1_fields/velocity[1]": {
+    "test_mean": 0.05181,
+    "stats_mean": 0.0678,
+    "test_std": 0.44653,
+    "stats_std": 0.4381
+   },
+   "t1_fields/velocity[2]": {
+    "test_mean": 0.011,
+    "stats_mean": 0.0193,
+    "test_std": 0.44512,
+    "stats_std": 0.4786
+   }
+  },
+  "timings": {
+   "read_s": 1.866,
+   "total_s": 77.544
+  }
+ },
+ "timings": {
+  "read_s": 6.484,
+  "total_s": 217.565
+ }
+}

@@ -1,0 +1,1032 @@
+{
+ "repos": 20,
+ "total_bytes": 8517874676842,
+ "total_TB": 8.52,
+ "paper_total_TB": 15,
+ "table4_total_GB": 15526.2,
+ "table4_datasets_missing_on_hf": [
+  "MHD_256",
+  "euler_multi_quadrants (periodic b.c.)"
+ ],
+ "table1_vs_hf": {
+  "MHD_64": {
+   "repos": [
+    "MHD_64"
+   ],
+   "trajectories": 97,
+   "steps": [
+    100
+   ],
+   "paper": [
+    "64x64x64",
+    100,
+    100
+   ]
+  },
+  "acoustic_scattering": {
+   "repos": [
+    "acoustic_scattering_discontinuous",
+    "acoustic_scattering_inclusions",
+    "acoustic_scattering_maze"
+   ],
+   "trajectories": 7598,
+   "steps": [
+    102,
+    202
+   ],
+   "paper": [
+    "256x256",
+    100,
+    8000
+   ]
+  },
+  "active_matter": {
+   "repos": [
+    "active_matter"
+   ],
+   "trajectories": 225,
+   "steps": [
+    81
+   ],
+   "paper": [
+    "256x256",
+    81,
+    360
+   ]
+  },
+  "convective_envelope_rsg": {
+   "repos": [
+    "convective_envelope_rsg"
+   ],
+   "trajectories": 29,
+   "steps": [
+    100
+   ],
+   "paper": [
+    "256x128x256",
+    100,
+    29
+   ]
+  },
+  "euler_multi_quadrants": {
+   "repos": [
+    "euler_multi_quadrants_openBC"
+   ],
+   "trajectories": 5000,
+   "steps": [
+    101
+   ],
+   "paper": [
+    "512x512",
+    100,
+    10000
+   ]
+  },
+  "gray_scott_reaction_diffusion": {
+   "repos": [
+    "gray_scott_reaction_diffusion"
+   ],
+   "trajectories": 1200,
+   "steps": [
+    1001
+   ],
+   "paper": [
+    "128x128",
+    1001,
+    1200
+   ]
+  },
+  "helmholtz_staircase": {
+   "repos": [
+    "helmholtz_staircase"
+   ],
+   "trajectories": 512,
+   "steps": [
+    50
+   ],
+   "paper": [
+    "1024x256",
+    50,
+    512
+   ]
+  },
+  "planetswe": {
+   "repos": [
+    "planetswe"
+   ],
+   "trajectories": 120,
+   "steps": [
+    1008
+   ],
+   "paper": [
+    "256x512",
+    1008,
+    120
+   ]
+  },
+  "post_neutron_star_merger": {
+   "repos": [
+    "post_neutron_star_merger"
+   ],
+   "trajectories": 8,
+   "steps": [
+    181
+   ],
+   "paper": [
+    "192x128x66",
+    181,
+    8
+   ]
+  },
+  "rayleigh_benard": {
+   "repos": [
+    "rayleigh_benard"
+   ],
+   "trajectories": 1750,
+   "steps": [
+    200
+   ],
+   "paper": [
+    "512x128",
+    200,
+    1750
+   ]
+  },
+  "rayleigh_taylor_instability": {
+   "repos": [
+    "rayleigh_taylor_instability"
+   ],
+   "trajectories": 65,
+   "steps": [
+    119
+   ],
+   "paper": [
+    "128x128x128",
+    120,
+    45
+   ]
+  },
+  "shear_flow": {
+   "repos": [
+    "shear_flow"
+   ],
+   "trajectories": 1120,
+   "steps": [
+    200
+   ],
+   "paper": [
+    "256x512",
+    200,
+    1120
+   ]
+  },
+  "supernova_explosion": {
+   "repos": [
+    "supernova_explosion_128",
+    "supernova_explosion_64"
+   ],
+   "trajectories": 1000,
+   "steps": [
+    59
+   ],
+   "paper": [
+    "64x64x64 and 128x128x128",
+    59,
+    1000
+   ]
+  },
+  "turbulence_gravity_cooling": {
+   "repos": [
+    "turbulence_gravity_cooling"
+   ],
+   "trajectories": 2700,
+   "steps": [
+    50
+   ],
+   "paper": [
+    "64x64x64",
+    50,
+    2700
+   ]
+  },
+  "turbulent_radiative_layer_2D": {
+   "repos": [
+    "turbulent_radiative_layer_2D"
+   ],
+   "trajectories": 90,
+   "steps": [
+    101
+   ],
+   "paper": [
+    "128x384",
+    101,
+    90
+   ]
+  },
+  "turbulent_radiative_layer_3D": {
+   "repos": [
+    "turbulent_radiative_layer_3D"
+   ],
+   "trajectories": 90,
+   "steps": [
+    101
+   ],
+   "paper": [
+    "128x128x256",
+    101,
+    90
+   ]
+  },
+  "viscoelastic_instability": {
+   "repos": [
+    "viscoelastic_instability"
+   ],
+   "trajectories": 257,
+   "steps": [
+    20,
+    60
+   ],
+   "paper": [
+    "512x512",
+    null,
+    260
+   ]
+  }
+ },
+ "per_repo": {
+  "MHD_64": {
+   "bytes": 81374953021,
+   "hdf5_files": 31,
+   "old_and_problematic_files": [
+    "old_and_problematic_data/train/MHDMa_0.7_Ms_0.5.hdf5"
+   ],
+   "table4_gb": 72,
+   "table1_row": "MHD_64",
+   "table1": [
+    "64x64x64",
+    100,
+    100
+   ],
+   "trajectories": {
+    "valid": 10,
+    "test": 10,
+    "train": 77
+   },
+   "trajectories_total": 97,
+   "split": {
+    "train": 0.794,
+    "valid": 0.103,
+    "test": 0.103
+   },
+   "steps": [
+    100
+   ],
+   "resolution": [
+    "64x64x64"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "acoustic_scattering_discontinuous": {
+   "bytes": 162236390788,
+   "hdf5_files": 20,
+   "old_and_problematic_files": [],
+   "table4_gb": 157,
+   "table1_row": "acoustic_scattering",
+   "table1": [
+    "256x256",
+    100,
+    8000
+   ],
+   "trajectories": {
+    "test": 200,
+    "train": 1600,
+    "valid": 200
+   },
+   "trajectories_total": 2000,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    102
+   ],
+   "resolution": [
+    "256x256"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "WALL"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "acoustic_scattering_inclusions": {
+   "bytes": 308097690150,
+   "hdf5_files": 38,
+   "old_and_problematic_files": [
+    "old_and_problematic_data/train/acoustic_scattering_inclusions_chunk_27.hdf5",
+    "old_and_problematic_data/train/acoustic_scattering_inclusions_chunk_8.hdf5"
+   ],
+   "table4_gb": 283,
+   "table1_row": "acoustic_scattering",
+   "table1": [
+    "256x256",
+    100,
+    8000
+   ],
+   "trajectories": {
+    "test": 400,
+    "train": 2798,
+    "valid": 400
+   },
+   "trajectories_total": 3598,
+   "split": {
+    "train": 0.778,
+    "valid": 0.111,
+    "test": 0.111
+   },
+   "steps": [
+    102
+   ],
+   "resolution": [
+    "256x256"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "WALL"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "acoustic_scattering_maze": {
+   "bytes": 319619536628,
+   "hdf5_files": 20,
+   "old_and_problematic_files": [],
+   "table4_gb": 311,
+   "table1_row": "acoustic_scattering",
+   "table1": [
+    "256x256",
+    100,
+    8000
+   ],
+   "trajectories": {
+    "test": 200,
+    "train": 1600,
+    "valid": 200
+   },
+   "trajectories_total": 2000,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    202
+   ],
+   "resolution": [
+    "256x256"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "WALL"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "active_matter": {
+   "bytes": 55817567987,
+   "hdf5_files": 82,
+   "old_and_problematic_files": [],
+   "table4_gb": 51.3,
+   "table1_row": "active_matter",
+   "table1": [
+    "256x256",
+    81,
+    360
+   ],
+   "trajectories": {
+    "test": 26,
+    "train": 175,
+    "valid": 24
+   },
+   "trajectories_total": 225,
+   "split": {
+    "train": 0.778,
+    "valid": 0.107,
+    "test": 0.116
+   },
+   "steps": [
+    81
+   ],
+   "resolution": [
+    "256x256"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "convective_envelope_rsg": {
+   "bytes": 584345108703,
+   "hdf5_files": 29,
+   "old_and_problematic_files": [],
+   "table4_gb": 570,
+   "table1_row": "convective_envelope_rsg",
+   "table1": [
+    "256x128x256",
+    100,
+    29
+   ],
+   "trajectories": {
+    "test": 3,
+    "train": 23,
+    "valid": 3
+   },
+   "trajectories_total": 29,
+   "split": {
+    "train": 0.793,
+    "valid": 0.103,
+    "test": 0.103
+   },
+   "steps": [
+    100
+   ],
+   "resolution": [
+    "256x128x256"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "euler_multi_quadrants_openBC": {
+   "bytes": 2647661839568,
+   "hdf5_files": 140,
+   "old_and_problematic_files": [],
+   "table4_gb": 5170,
+   "table1_row": "euler_multi_quadrants",
+   "table1": [
+    "512x512",
+    100,
+    10000
+   ],
+   "trajectories": {
+    "test": 500,
+    "train": 4000,
+    "valid": 500
+   },
+   "trajectories_total": 5000,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    101
+   ],
+   "resolution": [
+    "512x512"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN"
+   ],
+   "n_trajectories_attr_mismatches": 110,
+   "n_trajectories_attr_examples": [
+    {
+     "file": "data/test/euler_multi_quadrants_openBC_gamma_1.22_C2H6_15_chunk_40.hdf5",
+     "n_trajectories_attr": -1550,
+     "field_trajectories": 10
+    },
+    {
+     "file": "data/test/euler_multi_quadrants_openBC_gamma_1.33_H2O_20_chunk_40.hdf5",
+     "n_trajectories_attr": -1550,
+     "field_trajectories": 10
+    },
+    {
+     "file": "data/test/euler_multi_quadrants_openBC_gamma_1.13_C3H8_16_chunk_40.hdf5",
+     "n_trajectories_attr": -1550,
+     "field_trajectories": 10
+    }
+   ]
+  },
+  "gray_scott_reaction_diffusion": {
+   "bytes": 157992254338,
+   "hdf5_files": 18,
+   "old_and_problematic_files": [],
+   "table4_gb": 154,
+   "table1_row": "gray_scott_reaction_diffusion",
+   "table1": [
+    "128x128",
+    1001,
+    1200
+   ],
+   "trajectories": {
+    "test": 120,
+    "valid": 120,
+    "train": 960
+   },
+   "trajectories_total": 1200,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    1001
+   ],
+   "resolution": [
+    "128x128"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "helmholtz_staircase": {
+   "bytes": 54762529639,
+   "hdf5_files": 48,
+   "old_and_problematic_files": [],
+   "table4_gb": 52,
+   "table1_row": "helmholtz_staircase",
+   "table1": [
+    "1024x256",
+    50,
+    512
+   ],
+   "trajectories": {
+    "test": 48,
+    "train": 416,
+    "valid": 48
+   },
+   "trajectories_total": 512,
+   "split": {
+    "train": 0.812,
+    "valid": 0.094,
+    "test": 0.094
+   },
+   "steps": [
+    50
+   ],
+   "resolution": [
+    "1024x256"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "WALL"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "planetswe": {
+   "bytes": 192444113048,
+   "hdf5_files": 120,
+   "old_and_problematic_files": [],
+   "table4_gb": 186,
+   "table1_row": "planetswe",
+   "table1": [
+    "256x512",
+    1008,
+    120
+   ],
+   "trajectories": {
+    "test": 12,
+    "train": 96,
+    "valid": 12
+   },
+   "trajectories_total": 120,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    1008
+   ],
+   "resolution": [
+    "256x512"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "post_neutron_star_merger": {
+   "bytes": 112914645648,
+   "hdf5_files": 8,
+   "old_and_problematic_files": [],
+   "table4_gb": 110,
+   "table1_row": "post_neutron_star_merger",
+   "table1": [
+    "192x128x66",
+    181,
+    8
+   ],
+   "trajectories": {
+    "valid": 1,
+    "train": 6,
+    "test": 1
+   },
+   "trajectories_total": 8,
+   "split": {
+    "train": 0.75,
+    "valid": 0.125,
+    "test": 0.125
+   },
+   "steps": [
+    181
+   ],
+   "resolution": [
+    "192x128x66"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "rayleigh_benard": {
+   "bytes": 369955301199,
+   "hdf5_files": 105,
+   "old_and_problematic_files": [],
+   "table4_gb": 358,
+   "table1_row": "rayleigh_benard",
+   "table1": [
+    "512x128",
+    200,
+    1750
+   ],
+   "trajectories": {
+    "test": 175,
+    "train": 1400,
+    "valid": 175
+   },
+   "trajectories_total": 1750,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    200
+   ],
+   "resolution": [
+    "512x128"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "PERIODIC",
+    "WALL"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "rayleigh_taylor_instability": {
+   "bytes": 259806731645,
+   "hdf5_files": 15,
+   "old_and_problematic_files": [],
+   "table4_gb": 256,
+   "table1_row": "rayleigh_taylor_instability",
+   "table1": [
+    "128x128x128",
+    120,
+    45
+   ],
+   "trajectories": {
+    "train": 45,
+    "test": 10,
+    "valid": 10
+   },
+   "trajectories_total": 65,
+   "split": {
+    "train": 0.692,
+    "valid": 0.154,
+    "test": 0.154
+   },
+   "steps": [
+    119
+   ],
+   "resolution": [
+    "128x128x128"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "PERIODIC",
+    "WALL"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "shear_flow": {
+   "bytes": 471192700804,
+   "hdf5_files": 84,
+   "old_and_problematic_files": [],
+   "table4_gb": 547,
+   "table1_row": "shear_flow",
+   "table1": [
+    "256x512",
+    200,
+    1120
+   ],
+   "trajectories": {
+    "test": 112,
+    "train": 896,
+    "valid": 112
+   },
+   "trajectories_total": 1120,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    200
+   ],
+   "resolution": [
+    "256x512"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "supernova_explosion_128": {
+   "bytes": 772093882592,
+   "hdf5_files": 39,
+   "old_and_problematic_files": [],
+   "table4_gb": 754,
+   "table1_row": "supernova_explosion",
+   "table1": [
+    "64x64x64 and 128x128x128",
+    59,
+    1000
+   ],
+   "trajectories": {
+    "test": 26,
+    "train": 208,
+    "valid": 26
+   },
+   "trajectories_total": 260,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    59
+   ],
+   "resolution": [
+    "128x128x128"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "supernova_explosion_64": {
+   "bytes": 277480785563,
+   "hdf5_files": 111,
+   "old_and_problematic_files": [],
+   "table4_gb": 268,
+   "table1_row": "supernova_explosion",
+   "table1": [
+    "64x64x64 and 128x128x128",
+    59,
+    1000
+   ],
+   "trajectories": {
+    "test": 74,
+    "train": 592,
+    "valid": 74
+   },
+   "trajectories_total": 740,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    59
+   ],
+   "resolution": [
+    "64x64x64"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "turbulence_gravity_cooling": {
+   "bytes": 851615359691,
+   "hdf5_files": 81,
+   "old_and_problematic_files": [],
+   "table4_gb": 829,
+   "table1_row": "turbulence_gravity_cooling",
+   "table1": [
+    "64x64x64",
+    50,
+    2700
+   ],
+   "trajectories": {
+    "test": 270,
+    "train": 2160,
+    "valid": 270
+   },
+   "trajectories_total": 2700,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    50
+   ],
+   "resolution": [
+    "64x64x64"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "turbulent_radiative_layer_2D": {
+   "bytes": 7856295353,
+   "hdf5_files": 27,
+   "old_and_problematic_files": [],
+   "table4_gb": 6.9,
+   "table1_row": "turbulent_radiative_layer_2D",
+   "table1": [
+    "128x384",
+    101,
+    90
+   ],
+   "trajectories": {
+    "test": 9,
+    "valid": 9,
+    "train": 72
+   },
+   "trajectories_total": 90,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    101
+   ],
+   "resolution": [
+    "128x384"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "turbulent_radiative_layer_3D": {
+   "bytes": 762531255818,
+   "hdf5_files": 27,
+   "old_and_problematic_files": [],
+   "table4_gb": 745,
+   "table1_row": "turbulent_radiative_layer_3D",
+   "table1": [
+    "128x128x256",
+    101,
+    90
+   ],
+   "trajectories": {
+    "test": 9,
+    "train": 72,
+    "valid": 9
+   },
+   "trajectories_total": 90,
+   "split": {
+    "train": 0.8,
+    "valid": 0.1,
+    "test": 0.1
+   },
+   "steps": [
+    101
+   ],
+   "resolution": [
+    "128x128x256"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "OPEN",
+    "PERIODIC"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  },
+  "viscoelastic_instability": {
+   "bytes": 68075734659,
+   "hdf5_files": 21,
+   "old_and_problematic_files": [],
+   "table4_gb": 66,
+   "table1_row": "viscoelastic_instability",
+   "table1": [
+    "512x512",
+    null,
+    260
+   ],
+   "trajectories": {
+    "test": 22,
+    "train": 213,
+    "valid": 22
+   },
+   "trajectories_total": 257,
+   "split": {
+    "train": 0.829,
+    "valid": 0.086,
+    "test": 0.086
+   },
+   "steps": [
+    20,
+    60
+   ],
+   "resolution": [
+    "512x512"
+   ],
+   "dtypes": [
+    "float32"
+   ],
+   "bc_types": [
+    "PERIODIC",
+    "WALL"
+   ],
+   "n_trajectories_attr_mismatches": 0,
+   "n_trajectories_attr_examples": []
+  }
+ }
+}
