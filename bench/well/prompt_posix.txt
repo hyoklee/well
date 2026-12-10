@@ -1,0 +1,30 @@
+The paper "The Well: a Large-Scale Collection of Diverse Physics Simulations for Machine
+Learning" (Ohana, McCabe et al., NeurIPS 2024 Datasets and Benchmarks, arXiv:2412.00568;
+its text is paper.txt in this directory) describes 16 datasets published on Hugging Face
+(https://huggingface.co/polymathic-ai, one repository per dataset).
+
+hf_inventory.json in this directory is the Hugging Face file listing of every Well
+repository: {dataset: [{"path": ..., "size": bytes}, ...]}.
+
+The test split (data/test/*.hdf5) and stats.yaml of five datasets,
+turbulent_radiative_layer_2D, helmholtz_staircase, viscoelastic_instability,
+active_matter and MHD_64 (68 files, 26.5 GB), as downloaded from Hugging Face, are in
+data/<dataset>/ in this directory. Do NOT download anything: use these files.
+
+Use the Python at /lus/flare/projects/IOWarp/hyoklee/well/venv/bin/python (numpy, scipy,
+pandas, h5py, pyyaml, scikit-learn and matplotlib are installed).
+
+Task: identify the key findings the paper reports about its data, run experiments on
+the data, and verify each finding that the data can check (for example the dataset
+sizes and the 15 TB total, the Table 1 resolutions, time steps and trajectory counts,
+the 0.8/0.1/0.1 train/valid/test split, fp32 storage on uniform grids with constant
+time steps, and the VRMSE results of Tables 2 and 3 against simple baselines you can
+compute from the data, such as predicting that the next frame equals the current one).
+Report any inconsistency you find between the paper and the data, or inside the data
+itself.
+
+Deliverables, in this directory:
+1. verify.py - the script that computes every number you report from the data.
+2. answer.md - a table of findings: what the paper states, what you computed from the
+   data, and a verdict (reproduced / not reproduced / not checkable from the data),
+   followed by the inconsistencies found and how long reading the data took.
