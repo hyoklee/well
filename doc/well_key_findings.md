@@ -97,6 +97,21 @@ MHD_64 has 1 file (5.9 GB) and acoustic_scattering_inclusions 2 (16.2 GB).
 The paper does not mention them. A recursive download mixes them into the
 data.
 
+**I-7. Δt is constant within each helmholtz_staircase file but not across
+files.**
+- Each file is one frequency ω, and its 50 steps sample one period
+  T = 2π/ω. Δt therefore runs from 0.051 (ω = 2.51) to 2.04 (ω = 0.063), 40×
+  (every split holds all 16 ω values; the 16× one agent reported is wrong).
+- This is by design, and the dataset appendix says so ("50 timesteps
+  spanning one temporal period, T = 2π/ω"). It still qualifies §3's
+  "constant time intervals": a model that predicts "the next frame" from the
+  fields alone steps by a Δt that differs 40× between samples, unless it
+  also gets ω or the time stamps (both are in the files).
+- Found by the agents, not by the reference script: muse-spark-bf16 (both
+  modes), mistral-large-4, mistral-large-4-nvfp4 and inkling-2-small. It was
+  then checked over all 48 files in
+  [headers.jsonl](../bench/well/results/headers.jsonl).
+
 ## 3. Baselines the paper does not report (persistence)
 
 | Dataset | Persistence one-step VRMSE | Table 2 (FNO / TFNO / U-net / CNextU-net) | Persistence rollout 6:12 / 13:30 | Best of Table 3 6:12 / 13:30 |
