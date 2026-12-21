@@ -35,6 +35,11 @@ It follows the [LLM wiki pattern](llm-wiki.md) used by
   - The analysis takes 222.6 s from clio-core and 219.6 s from the files
     (warm), with identical output. It is compute-bound on large contiguous
     arrays.
+- **clio-fs on 3 Aurora nodes**
+  ([doc/20261221_well_clio_fs_3node.md](doc/20261221_well_clio_fs_3node.md)):
+  - Staging 26.5 GB /flare → clio-fs takes 20 s (1.32 GB/s).
+  - The analysis on 3 nodes takes 94 s from clio-fs and 108 s from /flare,
+    against 261 s on 1 node, with identical output.
 - **ALCF models through clio-agent** (same document): 15 endpoints on Tara,
   Minerva and Metis, each run with clio-core and with the files.
   - Best: muse-spark-bf16 15/16 on files, and inkling-2-small 14/16 on
@@ -49,6 +54,7 @@ It follows the [LLM wiki pattern](llm-wiki.md) used by
 | `doc/` | paper and reports |
 | `omni/make_omni.py`, `omni/the_well.omni.yaml` | clio-core CAE OMNI: 68 Hugging Face test files → `iowarp::well/<dataset>` |
 | `src/ref/` | reference analysis: `well_inventory.py`, `well_headers.py`, `well_layout.py`, `well_verify.py` (`<dir>` or `--cte`) |
+| `bench/well/clio_fs/` | PBS job + driver: clio-fs on N nodes vs /flare |
 | `bench/well/` | runtime config, `cte_read.py`, timing scripts, agent harness, scorer, results, each agent run's deliverables |
 
 ## Reproduce
