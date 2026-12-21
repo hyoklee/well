@@ -2,9 +2,11 @@
 """Check the Well paper's (arXiv:2412.00568) claims against the test split of
 five Well datasets, read from the HDF5 files or from clio-core.
 
-usage: well_verify.py <ref dir>          # <ref>/<dataset>/data/test/*.hdf5 (h5py)
-       well_verify.py --cte              # the same files ingested by
+usage: well_verify.py <ref dir> [ds ...]  # <ref>/<dataset>/data/test/*.hdf5 (h5py)
+       well_verify.py --cte [ds ...]     # the same files ingested by
                                          # omni/the_well.omni.yaml (cte_read.py)
+The optional dataset names restrict the analysis to those datasets (one node's
+share in the multi-node clio-fs run, bench/well/clio_fs/).
 Prints one JSON document. Per dataset:
   - layout: trajectories, steps, resolution, dtypes, NaN/Inf counts
     (paper Table 1, Section 3 "fp32", "uniform grids, constant time steps");
@@ -275,7 +277,11 @@ def main():
         sys.exit(__doc__)
     be = Cte() if sys.argv[1] == "--cte" else Posix(sys.argv[1])
     t0 = time.time()
-    out = {ds: analyse(be, ds) for ds in DATASETS}
+    want = sys.argv[2:] or DATASETS
+    unknown = sorted(set(want) - set(DATASETS))
+    if unknown:
+        sys.exit(f"unknown dataset(s): {unknown}")
+    out = {ds: analyse(be, ds) for ds in DATASETS if ds in want}
     read = sum(v["timings"]["read_s"] for v in out.values())
     out["timings"] = {"read_s": round(read, 3), "total_s": round(time.time() - t0, 3)}
     json.dump(out, sys.stdout, indent=1)

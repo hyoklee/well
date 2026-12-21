@@ -1,0 +1,46 @@
+#!/bin/bash
+#PBS -N well_clio_fs
+#PBS -A IOWarp
+#PBS -q debug-scaling
+#PBS -l select=3
+#PBS -l walltime=01:00:00
+#PBS -l filesystems=flare:home
+#PBS -j oe
+#PBS -o /lus/flare/projects/IOWarp/hyoklee/well/fs_runs/
+#
+# The Well key-finding analysis on 3 Aurora nodes, from /flare and from
+# clio-fs (bench/well/clio_fs/run_well_fs.py).
+#
+# Why 3 nodes: the analysis is serial per dataset and compute-bound (MHD_64
+# 79 s, active_matter 64, viscoelastic 53, helmholtz 22, TRL 7). An LPT split
+# over 3 nodes ({MHD_64} {active_matter, TRL} {viscoelastic, helmholtz}) has a
+# makespan of 79 s, the floor set by MHD_64: 4 or 5 nodes would add idle
+# nodes and no speed, 2 nodes take ~117 s. The 25 GB test split fits easily
+# in the RAM tiers (32 GB per node). debug-scaling is the queue for 2-31
+# nodes and up to 1 h; the job needs ~35 min.
+#
+# Data: the Hugging Face files are already on /flare (.../well/ref); nothing
+# is downloaded from the compute nodes. All logs and per-node outputs go to
+# /flare; only results.jsonl is copied into the repo.
+set -u
+ulimit -c 0
+S=/lus/flare/projects/IOWarp/hyoklee/well
+REPO=${WELL_REPO:-$HOME/well}
+BIN=${CLIO_CORE_BIN:-$S/build-fs/bin}
+RUN=$S/fs_runs/${PBS_JOBID%%.*}
+mkdir -p "$RUN"
+# Snapshot the binaries: a rebuild during the job cannot mix builds.
+cp -a "$BIN" "$RUN/bin"
+export CLIO_SUITE_LD_LIBRARY_PATH=/opt/aurora/26.181.0/oneapi/compiler/latest/lib:/home/hyoklee/miniconda3/envs/iowarp/lib
+export CLIO_SUITE_LOG_LEVEL=warning
+export CLIO_SUITE_PYTHON=$S/venv/bin/python
+export CLIO_CORE_SRC=${CLIO_CORE_SRC:-$S/src-core-fs}
+{ echo "job $PBS_JOBID on $(sort -u "$PBS_NODEFILE" | tr '\n' ' ')"
+  for h in $(sort -u "$PBS_NODEFILE"); do echo "$h $(getent hosts "$h")"; done
+  git -C "$CLIO_CORE_SRC" log --oneline -1
+  git -C "$REPO" log --oneline -1; } > "$RUN/job.txt"
+$S/venv/bin/python -u "$REPO/bench/well/clio_fs/run_well_fs.py" \
+  --bin "$RUN/bin" --out "$RUN" --reps "${WELL_FS_REPS:-2}" "$@"
+rc=$?
+cp "$RUN/results.jsonl" "$REPO/bench/well/results/clio_fs_${PBS_JOBID%%.*}.jsonl" 2>/dev/null
+exit $rc
