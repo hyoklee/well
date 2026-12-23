@@ -4,6 +4,14 @@ from clio-fs (clio-core's FUSE filesystem over CTE), inside a PBS job.
 
 usage: run_well_fs.py --bin <clio-core build>/bin --out <run dir>
                       [--reps 2] [--ram-gb 32] [--hosts a,b,c]
+                      [--plan flare:1-3,filesystem:1-3,hash:3,...]
+
+--plan lists what to time, in order: <backend>:<node counts>. "flare" reads
+/flare directly; any other name is a clio-fs backend of cluster.py
+(filesystem, hash, shm_hash, single_fs, shm_single), deployed on as many
+nodes as its largest count, staged, timed, then torn down. single_fs and
+shm_single keep the namespace in one node's FUSE daemon: 1 node only.
+The default, flare:1-3,filesystem:1-3, is the original comparison.
 
 1. Deploys clio-fs on every host with the clio_fs_suite harness (cluster.py
    from the same clio-core tree as --bin): one clio_run + clio_cte_fuse per
@@ -57,12 +65,22 @@ def strip(d):
   return d
 
 
+def counts(spec, nmax):
+  """'1-3' / '1,3' / '3' -> sorted node counts, capped at nmax."""
+  out = set()
+  for part in spec.split(','):
+    lo, _, hi = part.partition('-')
+    out.update(range(int(lo), int(hi or lo) + 1))
+  return sorted(n for n in out if 1 <= n <= nmax)
+
+
 def main():
   ap = argparse.ArgumentParser()
   ap.add_argument('--bin', required=True)
   ap.add_argument('--out', required=True)
   ap.add_argument('--hosts', default='')
   ap.add_argument('--reps', type=int, default=2)
+  ap.add_argument('--plan', default='flare:1-3,filesystem:1-3')
   ap.add_argument('--ram-gb', type=int, default=32)
   ap.add_argument('--threads', type=int, default=16)
   ap.add_argument('--port', type=int, default=9519)
@@ -94,6 +112,19 @@ def main():
       del COST[ds]
   expect = {k: v for k, v in strip(json.load(open(a.expect))).items()
             if k in COST}
+  plan = []
+  # "flare:1-3,hash:3" -- a comma also separates counts, so split on names.
+  # '+' also separates items (qsub -v cannot pass commas).
+  toks = a.plan.replace(' ', '').replace('+', ',').split(',')
+  for t in toks:
+    if ':' in t:
+      be, spec = t.split(':', 1)
+      plan.append([be, spec])
+    else:
+      plan[-1][1] += ',' + t
+  single = ('single_fs', 'shm_single')
+  plan = [(be, counts(spec, 1 if be in single else len(hosts)))
+          for be, spec in plan]
 
   def log(rec):
     rec['t'] = round(time.time(), 3)
@@ -102,99 +133,114 @@ def main():
     with open(res_path, 'a') as f:
       f.write(line + '\n')
 
-  cl = Cluster(hosts, a.bin, a.out, profile='ram', ram_gb=a.ram_gb,
-               num_threads=a.threads, local_root=a.local_root, net_suffix='',
-               port=a.port,
-               replication='none')
-  mnt = cl.mnt
-  log({'stage': 'hosts', 'hosts': hosts, 'mnt': mnt, 'bin': a.bin,
-       'ram_gb': a.ram_gb, 'threads': a.threads})
-  t0 = time.time()
-  ok, msg = cl.up(wipe=True)
-  log({'stage': 'up', 'ok': ok, 'msg': msg, 's': round(time.time() - t0, 3)})
-  if not ok:
-    cl.down(graceful=False)
-    sys.exit(f'clio-fs did not come up: {msg}')
+  log({'stage': 'hosts', 'hosts': hosts, 'bin': a.bin, 'ram_gb': a.ram_gb,
+       'threads': a.threads, 'plan': plan,
+       'shm_cache_gb': os.environ.get('CLIO_FS_SUITE_SHM_CACHE_GB', '8')})
+  env = (f'HDF5_USE_FILE_LOCKING=FALSE OMP_NUM_THREADS=1 '
+         f'PYTHONPATH={shlex.quote(os.path.join(REPO, "bench/well"))}')
+  fsum = 'find {} -type f -printf "%s\\n" | awk \'{{b+=$1}} END {{print b+0}}\''
 
-  try:
-    # -- stage /flare -> clio-fs, node i writes split(N)[i] ---------------
-    share = split(len(hosts))
-
-    def stage(i):
-      ds = ' '.join(share[i])
-      cmd = (f'mkdir -p {mnt}/well && cd {shlex.quote(a.ref)} && '
-             f's=$(date +%s.%N); cp -r {ds} {mnt}/well/ && '
-             f'e=$(date +%s.%N); find {ds} -type f -printf "%s\\n" | '
-             f'awk \'{{b+=$1}} END {{print b+0}}\'; '
-             f'echo "$s $e"')
-      rc, out = sh(hosts[i], cmd, timeout=3600)
-      lines = out.split()
-      return rc, out if rc else (int(lines[-3]), float(lines[-1]) - float(lines[-2]))
-
-    t0 = time.time()
-    st = parallel(stage, list(range(len(hosts))))
-    wall = time.time() - t0
-    bad = [str(r) for r in st if not isinstance(r, tuple) or r[0] != 0]
-    nbytes = sum(r[1][0] for r in st if isinstance(r, tuple) and r[0] == 0)
-    log({'stage': 'stage', 'ok': not bad, 'err': bad[:3], 'bytes': nbytes,
-         's': round(wall, 3), 'GBps': round(nbytes / wall / 1e9, 3),
-         'per_node_s': [round(r[1][1], 3) if isinstance(r, tuple) and
-                        r[0] == 0 else None for r in st],
-         'share': share})
-    if bad:
-      raise RuntimeError(f'staging failed: {bad[:3]}')
-    # The namespace is shared: every node must see every byte.
-    fsum = 'find {} -type f -printf "%s\\n" | awk \'{{b+=$1}} END {{print b+0}}\''
-    seen = parallel(lambda h: sh(h, fsum.format(f'{mnt}/well'))[1].strip(),
-                    hosts)
-    ref_b = sh(hosts[0], f'cd {shlex.quote(a.ref)} && ' +
-               fsum.format(' '.join(COST)))[1].strip()
-    log({'stage': 'namespace', 'flare_bytes': ref_b, 'seen_bytes': seen,
-         'ok': all(s == ref_b for s in seen)})
-
-    # -- analysis matrix ---------------------------------------------------
-    env = (f'HDF5_USE_FILE_LOCKING=FALSE OMP_NUM_THREADS=1 '
-           f'PYTHONPATH={shlex.quote(os.path.join(REPO, "bench/well"))}')
+  def analyse(backend, root, ns):
+    """Time the analysis from root on each node count in ns, reps times."""
     for rep in range(1, a.reps + 1):
-      for n in range(1, len(hosts) + 1):
+      for n in ns:
         sp = split(n)
-        for mode, root in (('flare', a.ref), ('clio_fs', f'{mnt}/well')):
-          tag = f'{mode}_n{n}_r{rep}'
+        tag = f'{backend}_n{n}_r{rep}'
 
-          def run(i, tag=tag, root=root, sp=sp):
-            o = os.path.join(a.out, f'{tag}.node{i}.json')
-            cmd = (f'cd {shlex.quote(REPO)} && s=$(date +%s.%N); {env} '
-                   f'{a.python} {VERIFY} {root} {" ".join(sp[i])} > {o} && '
-                   f'echo "$s $(date +%s.%N)"')
-            rc, out = sh(hosts[i], cmd, timeout=3600)
-            if rc:
-              return rc, out[-2000:], o
-            s, e = out.split()[-2:]
-            return 0, float(e) - float(s), o
+        def run(i, tag=tag, sp=sp):
+          o = os.path.join(a.out, f'{tag}.node{i}.json')
+          cmd = (f'cd {shlex.quote(REPO)} && s=$(date +%s.%N); {env} '
+                 f'{a.python} {VERIFY} {root} {" ".join(sp[i])} > {o} && '
+                 f'echo "$s $(date +%s.%N)"')
+          rc, out = sh(hosts[i], cmd, timeout=3600)
+          if rc:
+            return rc, out[-2000:], o
+          s, e = out.split()[-2:]
+          return 0, float(e) - float(s), o
 
-          t0 = time.time()
-          rs = parallel(run, list(range(n)))
-          wall = time.time() - t0
-          errs = [r if not isinstance(r, tuple) else r[1]
-                  for r in rs if not isinstance(r, tuple) or r[0]]
-          merged, inner = {}, []
-          if not errs:
-            for _, _, o in rs:
-              d = json.load(open(o))
-              inner.append(d.pop('timings'))
-              merged.update(d)
-          log({'stage': 'analysis', 'mode': mode, 'nodes': n, 'rep': rep,
-               'ok': not errs, 'err': [str(e)[-500:] for e in errs[:2]],
-               'makespan_s': round(wall, 3),
-               'per_node_s': [round(r[1], 3) if isinstance(r, tuple) and
-                              r[0] == 0 else None for r in rs],
-               'inner': inner, 'share': sp,
-               'identical': (not errs) and strip(merged) == expect})
-  finally:
+        t0 = time.time()
+        rs = parallel(run, list(range(n)))
+        wall = time.time() - t0
+        errs = [r if not isinstance(r, tuple) else r[1]
+                for r in rs if not isinstance(r, tuple) or r[0]]
+        merged, inner = {}, []
+        if not errs:
+          for _, _, o in rs:
+            d = json.load(open(o))
+            inner.append(d.pop('timings'))
+            merged.update(d)
+        log({'stage': 'analysis', 'mode': 'flare' if backend == 'flare'
+             else 'clio_fs', 'backend': backend, 'nodes': n, 'rep': rep,
+             'ok': not errs, 'err': [str(e)[-500:] for e in errs[:2]],
+             'makespan_s': round(wall, 3),
+             'per_node_s': [round(r[1], 3) if isinstance(r, tuple) and
+                            r[0] == 0 else None for r in rs],
+             'inner': inner, 'share': sp,
+             'identical': (not errs) and strip(merged) == expect})
+
+  def deploy(backend, ns):
+    """Bring the backend up on max(ns) nodes, stage, time, tear down."""
+    hs = hosts[:max(ns)]
+    cl = Cluster(hs, a.bin, os.path.join(a.out, backend), profile='ram',
+                 ram_gb=a.ram_gb, num_threads=a.threads,
+                 local_root=a.local_root, net_suffix='', port=a.port,
+                 replication='none', fs_backend=backend)
+    mnt = cl.mnt
     t0 = time.time()
-    cl.down(graceful=True)
-    parallel(lambda h: sh(h, f'rm -rf {shlex.quote(a.local_root)}'), hosts)
-    log({'stage': 'down', 's': round(time.time() - t0, 3)})
+    ok, msg = cl.up(wipe=True)
+    log({'stage': 'up', 'backend': backend, 'hosts': len(hs), 'mnt': mnt,
+         'ok': ok, 'msg': msg, 's': round(time.time() - t0, 3)})
+    try:
+      if not ok:
+        return
+      share = split(len(hs))   # node i writes the share it reads at N=max
+
+      def stage(i):
+        ds = ' '.join(share[i])
+        cmd = (f'mkdir -p {mnt}/well && cd {shlex.quote(a.ref)} && '
+               f's=$(date +%s.%N); cp -r {ds} {mnt}/well/ && '
+               f'e=$(date +%s.%N); ' + fsum.format(ds) + '; echo "$s $e"')
+        rc, out = sh(hs[i], cmd, timeout=3600)
+        lines = out.split()
+        return rc, out if rc else (int(lines[-3]),
+                                   float(lines[-1]) - float(lines[-2]))
+
+      t0 = time.time()
+      st = parallel(stage, list(range(len(hs))))
+      wall = time.time() - t0
+      bad = [str(r)[-500:] for r in st if not isinstance(r, tuple) or r[0]]
+      nbytes = sum(r[1][0] for r in st if isinstance(r, tuple) and not r[0])
+      log({'stage': 'stage', 'backend': backend, 'ok': not bad,
+           'err': bad[:3], 'bytes': nbytes, 's': round(wall, 3),
+           'GBps': round(nbytes / wall / 1e9, 3),
+           'per_node_s': [round(r[1][1], 3) if isinstance(r, tuple) and
+                          not r[0] else None for r in st], 'share': share})
+      if bad:
+        return
+      # The namespace is shared: every node must see every byte.
+      seen = parallel(lambda h: sh(h, fsum.format(f'{mnt}/well'))[1].strip(),
+                      hs)
+      ref_b = sh(hs[0], f'cd {shlex.quote(a.ref)} && ' +
+                 fsum.format(' '.join(COST)))[1].strip()
+      log({'stage': 'namespace', 'backend': backend, 'flare_bytes': ref_b,
+           'seen_bytes': seen, 'ok': all(x == ref_b for x in seen)})
+      analyse(backend, f'{mnt}/well', ns)
+    finally:
+      t0 = time.time()
+      cl.down(graceful=True)
+      parallel(lambda h: sh(h, f'rm -rf {shlex.quote(a.local_root)}'), hs)
+      log({'stage': 'down', 'backend': backend, 's': round(time.time() - t0, 3)})
+
+  for backend, ns in plan:
+    if not ns:
+      continue
+    if backend == 'flare':
+      analyse('flare', a.ref, ns)
+    else:
+      try:
+        deploy(backend, ns)
+      except Exception as e:  # pylint: disable=broad-except
+        log({'stage': 'error', 'backend': backend, 'err': repr(e)[-1000:]})
 
 
 if __name__ == '__main__':
