@@ -240,9 +240,18 @@ def main():
       # node i writes the share it reads at N=max
       share = rot(split(len(hs)), off)
 
+      # One node makes the shared directory: concurrent mkdir -p on
+      # every node races in the shared namespace (EEXIST).
+      rc, out = sh(hs[0], f'mkdir -p {mnt}/well')
+      vis = parallel(lambda h: sh(h, f'test -d {mnt}/well')[0], hs)
+      if rc or any(vis):
+        log({'stage': 'stage', 'backend': backend, 'ok': False,
+             'err': [f'mkdir rc={rc} {out[-300:]}', f'visible rc={vis}']})
+        return
+
       def stage(i):
         ds = ' '.join(share[i])
-        cmd = (f'mkdir -p {mnt}/well && cd {shlex.quote(a.ref)} && '
+        cmd = (f'cd {shlex.quote(a.ref)} || exit 1; '
                f's=$(date +%s.%N); cp -r {ds} {mnt}/well/ || exit 1; '
                f'e=$(date +%s.%N); ' + fsum.format(ds) + '; echo "$s $e"')
         rc, out = sh(hs[i], cmd, timeout=3600)

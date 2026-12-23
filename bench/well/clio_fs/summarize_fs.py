@@ -25,7 +25,14 @@ def main():
     st = next((r for r in recs if r['stage'] == 'stage' and key(r) == key(up)), {})
     ns = next((r for r in recs if r['stage'] == 'namespace' and key(r) == key(up)), {})
     deps.setdefault(up['backend'], []).append((up, st, ns))
-  print('| backend | nodes | deployments | up s | stage s | stage GB/s (each) | median GB/s | namespace |')
+
+  def status(up, st, ns):
+    if not up.get('ok', True):
+      return 'mount failed'
+    if not st.get('ok'):
+      return 'stage failed'
+    return 'ok' if ns.get('ok') else 'namespace mismatch'
+  print('| backend | nodes | deployments | up s | stage s | stage GB/s (each) | median GB/s | status (each) |')
   print('|---|---|---|---|---|---|---|---|')
   for be, ds in deps.items():
     gb = [st['GBps'] for _, st, _ in ds if st.get('ok')]
@@ -33,8 +40,8 @@ def main():
           f"{', '.join(str(u['s']) for u, _, _ in ds)} | "
           f"{', '.join(str(st.get('s', '-')) for _, st, _ in ds)} | "
           f"{', '.join(str(x) for x in gb) or '-'} | "
-          f"{statistics.median(gb) if gb else '-'} | "
-          f"{'ok' if all(ns.get('ok') for _, _, ns in ds) else 'FAIL: ' + str([u.get('msg') for u, _, ns in ds if not ns.get('ok')])} |")
+          f"{round(statistics.median(gb), 3) if gb else '-'} | "
+          f"{'; '.join(status(*d) for d in ds)} |")
   for r in recs:
     if r['stage'] == 'error':
       print(f"\nerror in {r['backend']}: {r['err']}")
