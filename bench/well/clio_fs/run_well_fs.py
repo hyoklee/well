@@ -198,7 +198,7 @@ def main():
       def stage(i):
         ds = ' '.join(share[i])
         cmd = (f'mkdir -p {mnt}/well && cd {shlex.quote(a.ref)} && '
-               f's=$(date +%s.%N); cp -r {ds} {mnt}/well/ && '
+               f's=$(date +%s.%N); cp -r {ds} {mnt}/well/ || exit 1; '
                f'e=$(date +%s.%N); ' + fsum.format(ds) + '; echo "$s $e"')
         rc, out = sh(hs[i], cmd, timeout=3600)
         lines = out.split()
