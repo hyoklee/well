@@ -105,28 +105,91 @@ Nodes: 1 (x4311c0s6b0n0); clio-fs RAM tier 64 GB/node, 16 runtime threads, shm c
 | 1 | single_fs | 227.4 | 227.4 | [226.777] | [9.714] | True |
 | 1 | shm_single | 230.4 | 230.4 | [229.761] | [9.476] | True |
 
-### What the backends change
+### Single-run reading (superseded)
 
-- **Staging is where they differ.** `shm_hash` stages 26.5 GB in 14.5 s
-  (1.83 GB/s, 3 nodes). That is 30% faster than `filesystem` (1.41 GB/s)
-  and 60% faster than `hash` (1.15 GB/s). On one node, `shm_single`
-  (0.98 GB/s) beats `single_fs` (0.82 GB/s).
-- **The 3-node analysis does not depend on the backend:** 92.3–93.0 s for
-  all three, because the analysis is compute-bound. On this allocation
-  /flare took 125.6 s: Lustre reads were slow on two of the nodes (22 s and
-  12 s, against 3 s on the third), so clio-fs is 26% faster here. Each
-  configuration ran once, so differences of 1–2% are noise.
-- **On one node, `single_fs` gives the fastest reads:** 9.7 s, against
-  28.6 s from /flare on the same node. Its analysis takes 227 s, against
-  263 s from /flare, 14% faster. `hash` on 1 of 3 nodes (250 s, read 29 s)
-  pays for remote reads, because two thirds of the data sits on the other
-  nodes.
-- **Capacity:** `single_fs` / `shm_single` need more than 1.2× the data
-  size in the RAM tier. 26.5 GB did not fit in 32 GB, but did in 64 GB.
-  This was not investigated further.
+The single runs above suggested that clio-fs beats /flare by 26% on 3 nodes
+and 14% on 1 node, and that `shm_hash` stages fastest. The repeats below
+show that those gaps came from comparing a **cold** /flare read with
+clio-fs. They are not a property of the backends.
+
+## Repeats (2026-12-23)
+
+Each job interleaves the sources in rounds: /flare, then each backend. Every
+backend is redeployed and restaged each round, so node or Lustre drift hits
+all of them alike.
+
+### Job 9253694: 3 nodes, 4 rounds
+
+Nodes: 3 (x4710c5s6b0n0, x4710c5s7b0n0, x4710c7s0b0n0); clio-fs RAM tier 32 GB/node, 16 runtime threads, shm cache 8 GB.
+
+| backend | nodes | deployments | up s | stage s | stage GB/s (each) | median GB/s | namespace |
+|---|---|---|---|---|---|---|---|
+| filesystem | 3 | 4 | 13.038, 9.807, 9.881, 9.999 | 12.214, 10.325, 11.361, 10.59 | 2.172, 2.57, 2.336, 2.506 | 2.421 | ok |
+| hash | 3 | 4 | 9.703, 9.726, 9.8, 9.769 | 22.621, 22.796, 22.033, 22.767 | 1.173, 1.164, 1.204, 1.165 | 1.169 | ok |
+| shm_hash | 3 | 4 | 9.709, 9.676, 9.672, 9.769 | 13.84, 14.599, 12.936, 13.824 | 1.917, 1.817, 2.051, 1.919 | 1.9180000000000001 | ok |
+
+| nodes | backend | runs | makespan s (each) | median | min-max | median read s per node | identical |
+|---|---|---|---|---|---|---|---|
+| 3 | flare | 4 | 118.5, 82.4, 82.1, 82.8 | 82.6 | 82.1-118.5 | [3.4, 2.7, 4.7] | True |
+| 3 | filesystem | 4 | 92.0, 93.5, 95.6, 94.6 | 94.0 | 92.0-95.6 | [5.3, 5.0, 16.2] | True |
+| 3 | hash | 4 | 90.4, 93.0, 92.2, 94.3 | 92.6 | 90.4-94.3 | [9.8, 9.1, 13.9] | True |
+| 3 | shm_hash | 4 | 87.9, 88.0, 88.1, 88.5 | 88.1 | 87.9-88.5 | [5.7, 4.9, 10.4] | True |
+
+### Job 9253695: 1 node, 3 rounds, 64 GB RAM tier
+
+Nodes: 1 (x4118c3s7b0n0); clio-fs RAM tier 64 GB/node, 16 runtime threads, shm cache 8 GB.
+
+| backend | nodes | deployments | up s | stage s | stage GB/s (each) | median GB/s | namespace |
+|---|---|---|---|---|---|---|---|
+| single_fs | 1 | 3 | 9.957, 9.74, 9.737 | 27.462, 27.891, 27.984 | 0.966, 0.951, 0.948 | 0.951 | ok |
+| shm_single | 1 | 3 | 9.648, 9.795, 9.661 | 23.352, 25.445, 25.648 | 1.136, 1.043, 1.035 | 1.043 | ok |
+
+| nodes | backend | runs | makespan s (each) | median | min-max | median read s per node | identical |
+|---|---|---|---|---|---|---|---|
+| 1 | flare | 3 | 274.0, 229.0, 230.3 | 230.3 | 229.0-274.0 | [10.8] | True |
+| 1 | single_fs | 3 | 229.4, 233.4, 233.8 | 233.4 | 229.4-233.8 | [10.9] | True |
+| 1 | shm_single | 3 | 229.9, 228.9, 230.6 | 229.9 | 228.9-230.6 | [10.9] | True |
+
+### Conclusions
+
+- **/flare is cold only once.** The first /flare run of each job is slow:
+  118.5 s on 3 nodes and 274 s on 1 node. Every later one is fast: 82.1–82.8
+  s and 229–230 s. The 25 GB fits in each node's memory, so the
+  Lustre client cache serves the later reads. The single-run jobs had one
+  cold /flare run each, which is where the earlier "clio-fs is faster" came
+  from.
+- **Warm /flare is as fast as clio-fs or faster.**
+  - 3 nodes: /flare takes 82.6 s (median). From clio-fs, `shm_hash` takes
+    88.1 s, `hash` 92.6 s and `filesystem` 94.0 s.
+  - 1 node: /flare takes 230.3 s, `shm_single` 229.9 s and `single_fs`
+    233.4 s, all within 1–2%.
+  - The analysis is compute-bound, and the slowest node still reads for
+    10–16 s from clio-fs, against ~5 s from warm /flare.
+- **What clio-fs saves is the cold read, and staging costs about as much.**
+  - Cold /flare costs 36 s more than warm on 3 nodes and 44 s more on 1 node.
+  - Staging into clio-fs costs 10–23 s on 3 nodes and 23–28 s on 1 node,
+    with 10 s more to bring clio-fs up.
+  - For a single analysis pass the two come out roughly even. clio-fs pays
+    off only when the data is read again on nodes whose Lustre cache is cold.
+- **Best backends:**
+  - 3 nodes, analysis: `shm_hash` is the fastest clio-fs backend and the
+    steadiest (87.9–88.5 s over 4 runs, against 90.4–94.3 for `hash` and
+    92.0–95.6 for `filesystem`).
+  - 3 nodes, staging: `filesystem` is fastest in this job (2.42 GB/s,
+    against 1.92 for `shm_hash` and 1.17 for `hash`). It staged at only
+    1.3–1.4 GB/s in the two earlier jobs, so its staging speed varies
+    between allocations; `hash` and `shm_hash` were consistent across jobs.
+  - 1 node: `shm_single` stages faster than `single_fs` (1.04 against 0.95
+    GB/s) and analyses as fast as warm /flare.
+- **Capacity:** `single_fs` and `shm_single` need more than 1.2× the data
+  size in the RAM tier. 26.5 GB filled 32 GB, but fit in 64 GB.
+- **Correctness:** all 25 timed runs of the repeats, like every earlier run,
+  give output identical to the single-node reference.
 
 ## Next
 
+- A cold-cache comparison done on purpose: a first-touch /flare read on
+  fresh nodes against stage + read from clio-fs, repeated on new
+  allocations, since each job gets only one cold /flare run.
 - A larger shm cache (`CLIO_FS_SUITE_SHM_CACHE_GB`, 8 GB by default).
-- Repetitions of the backend sweep; each configuration ran only once.
 - Why `single_fs` needs more than 32 GB of RAM tier for 26.5 GB.
