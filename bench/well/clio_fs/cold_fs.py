@@ -35,8 +35,8 @@ def main():
     job = p.rsplit('_', 1)[-1].split('.')[0]
     pos = 0
     for r in recs:
-      if r['stage'] != 'analysis':
-        continue
+      if r['stage'] != 'analysis' or '@' in r['backend']:
+        continue  # @<GB> items are the warm shm cache runs
       pos += 1
       it = r.get('item')
       up = next((x for x in recs if x['stage'] == 'up' and x.get('item') == it), None)

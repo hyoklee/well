@@ -18,6 +18,8 @@ drift in node or Lustre speed over all backends. <counts>~<k> rotates the
 shares by k (node i reads share (i+k) mod N): in one job, items with
 offsets 0..N-1 each read data that is uncached on the reading node, e.g.
 flare:3~0+shm_hash:3~1+flare:3~2 for uncached /flare vs uncached clio-fs.
+<counts>@<GB> sizes that deployment's shm cache (default 8 GB), e.g.
+shm_hash:3@32; its records are labelled shm_hash@32.
 
 1. Deploys clio-fs on every host with the clio_fs_suite harness (cluster.py
    from the same clio-core tree as --bin): one clio_run + clio_cte_fuse per
@@ -137,10 +139,15 @@ def main():
     else:
       plan[-1][1] += ',' + t
   single = ('single_fs', 'shm_single')
-  # <counts>~<offset>: rotate which node reads which share (rot()).
-  plan = [(be, counts(spec.split('~')[0], 1 if be in single else len(hosts)),
-           int(spec.split('~')[1]) if '~' in spec else 0)
-          for be, spec in plan]
+  # <counts>[~<offset>][@<shm cache GB>]: rotate which node reads which
+  # share (rot()); size the shm cache (CLIO_FS_SUITE_SHM_CACHE_GB).
+  parsed = []
+  for be, spec in plan:
+    spec, _, gb = spec.partition('@')
+    spec, _, off = spec.partition('~')
+    parsed.append((be, counts(spec, 1 if be in single else len(hosts)),
+                   int(off or 0), gb))
+  plan = parsed
 
   item = [0]  # index of the --plan item running (an item may repeat)
 
@@ -199,18 +206,33 @@ def main():
              'inner': inner, 'share': sp,
              'identical': (not errs) and strip(merged) == expect})
 
-  def deploy(backend, ns, off=0):
-    """Bring the backend up on max(ns) nodes, stage, time, tear down."""
+  def deploy(fs_backend, ns, off=0, gb=''):
+    """Bring the backend up on max(ns) nodes, stage, time, tear down.
+    gb sizes the shm cache; the records then say <backend>@<gb>."""
+    backend = f'{fs_backend}@{gb}' if gb else fs_backend
+    old = os.environ.get('CLIO_FS_SUITE_SHM_CACHE_GB')
+    if gb:  # cluster.py reads it when it writes the server config
+      os.environ['CLIO_FS_SUITE_SHM_CACHE_GB'] = gb
+    try:
+      _deploy(backend, fs_backend, ns, off)
+    finally:
+      if old is None:
+        os.environ.pop('CLIO_FS_SUITE_SHM_CACHE_GB', None)
+      else:
+        os.environ['CLIO_FS_SUITE_SHM_CACHE_GB'] = old
+
+  def _deploy(backend, fs_backend, ns, off):
     hs = hosts[:max(ns)]
     cl = Cluster(hs, a.bin, os.path.join(a.out, f'p{item[0]}_{backend}'),
                  profile='ram',
                  ram_gb=a.ram_gb, num_threads=a.threads,
                  local_root=a.local_root, net_suffix='', port=a.port,
-                 replication='none', fs_backend=backend)
+                 replication='none', fs_backend=fs_backend)
     mnt = cl.mnt
     t0 = time.time()
     ok, msg = cl.up(wipe=True)
     log({'stage': 'up', 'backend': backend, 'hosts': len(hs), 'mnt': mnt,
+         'shm_cache_gb': os.environ.get('CLIO_FS_SUITE_SHM_CACHE_GB', '8'),
          'ok': ok, 'msg': msg, 's': round(time.time() - t0, 3)})
     try:
       if not ok:
@@ -254,7 +276,7 @@ def main():
       parallel(lambda h: sh(h, f'rm -rf {shlex.quote(a.local_root)}'), hs)
       log({'stage': 'down', 'backend': backend, 's': round(time.time() - t0, 3)})
 
-  for k, (backend, ns, off) in enumerate(plan):
+  for k, (backend, ns, off, gb) in enumerate(plan):
     item[0] = k
     if not ns:
       continue
@@ -262,7 +284,7 @@ def main():
       analyse('flare', a.ref, ns, off)
     else:
       try:
-        deploy(backend, ns, off)
+        deploy(backend, ns, off, gb)
       except Exception as e:  # pylint: disable=broad-except
         log({'stage': 'error', 'backend': backend, 'err': repr(e)[-1000:]})
 
