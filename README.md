@@ -40,6 +40,9 @@ It follows the [LLM wiki pattern](llm-wiki.md) used by
   - Staging 26.5 GB /flare → clio-fs takes 20 s (1.32 GB/s).
   - The analysis on 3 nodes takes 94 s from clio-fs and 108 s from /flare,
     against 261 s on 1 node, with identical output.
+  - Backends: `shm_hash` stages fastest (1.83 GB/s, against 1.41 for
+    `filesystem` and 1.15 for `hash`). All three take ~92 s on 3 nodes. On
+    1 node, `single_fs` takes 227 s, against 263 s from /flare.
 - **ALCF models through clio-agent** (same document): 15 endpoints on Tara,
   Minerva and Metis, each run with clio-core and with the files.
   - Best: muse-spark-bf16 15/16 on files, and inkling-2-small 14/16 on
