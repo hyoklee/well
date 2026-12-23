@@ -11,7 +11,10 @@ usage: run_well_fs.py --bin <clio-core build>/bin --out <run dir>
 (filesystem, hash, shm_hash, single_fs, shm_single), deployed on as many
 nodes as its largest count, staged, timed, then torn down. single_fs and
 shm_single keep the namespace in one node's FUSE daemon: 1 node only.
-The default, flare:1-3,filesystem:1-3, is the original comparison.
+The default, flare:1-3,filesystem:1-3, is the original comparison. An item
+may repeat (e.g. hash:3+shm_hash:3+hash:3+shm_hash:3): each occurrence is
+a new deployment, so staging is measured again, and interleaving spreads
+drift in node or Lustre speed over all backends.
 
 1. Deploys clio-fs on every host with the clio_fs_suite harness (cluster.py
    from the same clio-core tree as --bin): one clio_run + clio_cte_fuse per
@@ -126,7 +129,11 @@ def main():
   plan = [(be, counts(spec, 1 if be in single else len(hosts)))
           for be, spec in plan]
 
+  item = [0]  # index of the --plan item running (an item may repeat)
+
   def log(rec):
+    if rec['stage'] != 'hosts':
+      rec['item'] = item[0]
     rec['t'] = round(time.time(), 3)
     line = json.dumps(rec)
     print(line, flush=True)
@@ -145,7 +152,7 @@ def main():
     for rep in range(1, a.reps + 1):
       for n in ns:
         sp = split(n)
-        tag = f'{backend}_n{n}_r{rep}'
+        tag = f'p{item[0]}_{backend}_n{n}_r{rep}'
 
         def run(i, tag=tag, sp=sp):
           o = os.path.join(a.out, f'{tag}.node{i}.json')
@@ -181,7 +188,8 @@ def main():
   def deploy(backend, ns):
     """Bring the backend up on max(ns) nodes, stage, time, tear down."""
     hs = hosts[:max(ns)]
-    cl = Cluster(hs, a.bin, os.path.join(a.out, backend), profile='ram',
+    cl = Cluster(hs, a.bin, os.path.join(a.out, f'p{item[0]}_{backend}'),
+                 profile='ram',
                  ram_gb=a.ram_gb, num_threads=a.threads,
                  local_root=a.local_root, net_suffix='', port=a.port,
                  replication='none', fs_backend=backend)
@@ -231,7 +239,8 @@ def main():
       parallel(lambda h: sh(h, f'rm -rf {shlex.quote(a.local_root)}'), hs)
       log({'stage': 'down', 'backend': backend, 's': round(time.time() - t0, 3)})
 
-  for backend, ns in plan:
+  for k, (backend, ns) in enumerate(plan):
+    item[0] = k
     if not ns:
       continue
     if backend == 'flare':
