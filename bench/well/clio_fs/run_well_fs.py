@@ -14,7 +14,10 @@ shm_single keep the namespace in one node's FUSE daemon: 1 node only.
 The default, flare:1-3,filesystem:1-3, is the original comparison. An item
 may repeat (e.g. hash:3+shm_hash:3+hash:3+shm_hash:3): each occurrence is
 a new deployment, so staging is measured again, and interleaving spreads
-drift in node or Lustre speed over all backends.
+drift in node or Lustre speed over all backends. <counts>~<k> rotates the
+shares by k (node i reads share (i+k) mod N): in one job, items with
+offsets 0..N-1 each read data that is uncached on the reading node, e.g.
+flare:3~0+shm_hash:3~1+flare:3~2 for uncached /flare vs uncached clio-fs.
 
 1. Deploys clio-fs on every host with the clio_fs_suite harness (cluster.py
    from the same clio-core tree as --bin): one clio_run + clio_cte_fuse per
@@ -59,6 +62,14 @@ def split(n):
     load[i] += COST[ds]
     share[i].append(ds)
   return share
+
+
+def rot(share, off):
+  """Node i gets share[(i + off) % n]: with offsets 0..n-1 in one job,
+  every node reads every share exactly once, so each read is uncached in
+  that node's Lustre client cache."""
+  n = len(share)
+  return [share[(i + off) % n] for i in range(n)]
 
 
 def strip(d):
@@ -126,7 +137,9 @@ def main():
     else:
       plan[-1][1] += ',' + t
   single = ('single_fs', 'shm_single')
-  plan = [(be, counts(spec, 1 if be in single else len(hosts)))
+  # <counts>~<offset>: rotate which node reads which share (rot()).
+  plan = [(be, counts(spec.split('~')[0], 1 if be in single else len(hosts)),
+           int(spec.split('~')[1]) if '~' in spec else 0)
           for be, spec in plan]
 
   item = [0]  # index of the --plan item running (an item may repeat)
@@ -147,11 +160,11 @@ def main():
          f'PYTHONPATH={shlex.quote(os.path.join(REPO, "bench/well"))}')
   fsum = 'find {} -type f -printf "%s\\n" | awk \'{{b+=$1}} END {{print b+0}}\''
 
-  def analyse(backend, root, ns):
+  def analyse(backend, root, ns, off=0):
     """Time the analysis from root on each node count in ns, reps times."""
     for rep in range(1, a.reps + 1):
       for n in ns:
-        sp = split(n)
+        sp = rot(split(n), off)
         tag = f'p{item[0]}_{backend}_n{n}_r{rep}'
 
         def run(i, tag=tag, sp=sp):
@@ -178,6 +191,7 @@ def main():
             merged.update(d)
         log({'stage': 'analysis', 'mode': 'flare' if backend == 'flare'
              else 'clio_fs', 'backend': backend, 'nodes': n, 'rep': rep,
+             'offset': off,
              'ok': not errs, 'err': [str(e)[-500:] for e in errs[:2]],
              'makespan_s': round(wall, 3),
              'per_node_s': [round(r[1], 3) if isinstance(r, tuple) and
@@ -185,7 +199,7 @@ def main():
              'inner': inner, 'share': sp,
              'identical': (not errs) and strip(merged) == expect})
 
-  def deploy(backend, ns):
+  def deploy(backend, ns, off=0):
     """Bring the backend up on max(ns) nodes, stage, time, tear down."""
     hs = hosts[:max(ns)]
     cl = Cluster(hs, a.bin, os.path.join(a.out, f'p{item[0]}_{backend}'),
@@ -201,7 +215,8 @@ def main():
     try:
       if not ok:
         return
-      share = split(len(hs))   # node i writes the share it reads at N=max
+      # node i writes the share it reads at N=max
+      share = rot(split(len(hs)), off)
 
       def stage(i):
         ds = ' '.join(share[i])
@@ -232,22 +247,22 @@ def main():
                  fsum.format(' '.join(COST)))[1].strip()
       log({'stage': 'namespace', 'backend': backend, 'flare_bytes': ref_b,
            'seen_bytes': seen, 'ok': all(x == ref_b for x in seen)})
-      analyse(backend, f'{mnt}/well', ns)
+      analyse(backend, f'{mnt}/well', ns, off)
     finally:
       t0 = time.time()
       cl.down(graceful=True)
       parallel(lambda h: sh(h, f'rm -rf {shlex.quote(a.local_root)}'), hs)
       log({'stage': 'down', 'backend': backend, 's': round(time.time() - t0, 3)})
 
-  for k, (backend, ns) in enumerate(plan):
+  for k, (backend, ns, off) in enumerate(plan):
     item[0] = k
     if not ns:
       continue
     if backend == 'flare':
-      analyse('flare', a.ref, ns)
+      analyse('flare', a.ref, ns, off)
     else:
       try:
-        deploy(backend, ns)
+        deploy(backend, ns, off)
       except Exception as e:  # pylint: disable=broad-except
         log({'stage': 'error', 'backend': backend, 'err': repr(e)[-1000:]})
 
