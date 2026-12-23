@@ -45,7 +45,14 @@ It follows the [LLM wiki pattern](llm-wiki.md) used by
     /flare read takes 118.5 s. On 1 node, `shm_single`, `single_fs` and
     warm /flare all take 230–233 s. Every run's output is identical.
   - Single runs had suggested that clio-fs beats /flare. That came from
-    cold /flare reads: clio-fs saves about what staging costs.
+    the first run on each fresh node, which mostly pays for starting
+    Python (5–21 s).
+  - Uncached /flare reads cost only about 8 s (90–91 s against 82.6 s
+    warm). `shm_hash` analyses in 88–90 s, but bringing it up and staging
+    add 31–52 s, so uncached /flare wins a single pass.
+  - A 32 GB shm cache, which holds each node's share, cuts the clio-fs
+    analysis to 84.8 s (`shm_hash`) and 86.0 s (`filesystem`), against
+    88.2 and 94.5 s with the default 8 GB. Up takes about 8 s longer.
 - **ALCF models through clio-agent** (same document): 15 endpoints on Tara,
   Minerva and Metis, each run with clio-core and with the files.
   - Best: muse-spark-bf16 15/16 on files, and inkling-2-small 14/16 on

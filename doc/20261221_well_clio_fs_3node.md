@@ -171,6 +171,9 @@ Nodes: 1 (x4118c3s7b0n0); clio-fs RAM tier 64 GB/node, 16 runtime threads, shm c
     with 10 s more to bring clio-fs up.
   - For a single analysis pass the two come out roughly even. clio-fs pays
     off only when the data is read again on nodes whose Lustre cache is cold.
+  - Corrected by the uncached jobs below: most of the 36 s was starting
+    Python on a fresh node, not reading data. Uncached /flare costs about
+    8 s, and it beats clio-fs end to end.
 - **Best backends:**
   - 3 nodes, analysis: `shm_hash` is the fastest clio-fs backend and the
     steadiest (87.9–88.5 s over 4 runs, against 90.4–94.3 for `hash` and
@@ -186,10 +189,106 @@ Nodes: 1 (x4118c3s7b0n0); clio-fs RAM tier 64 GB/node, 16 runtime threads, shm c
 - **Correctness:** all 25 timed runs of the repeats, like every earlier run,
   give output identical to the single-node reference.
 
+## Uncached (2026-12-23)
+
+Jobs 9254775, 9254798, 9254838 and 9254917 each ran on 3 fresh nodes
+that no earlier job had used. Each job has three positions. Position 1
+gives every node one of the three shares; positions 2 and 3 rotate them,
+so each node reads each share once per job. Each read is therefore
+uncached on that node, whether from /flare or (for clio-fs) when staging
+from /flare. Jobs alternate the order: /flare, `shm_hash`, /flare, then
+`shm_hash`, /flare, `shm_hash`. For clio-fs the total counts bringing it
+up, staging and the analysis.
+
+| job | pos | source | offset | up s | stage s | analysis s | total s | read s per node | identical | nodes seen before |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 9254775 | 1 | flare | 0 | 0.0 | 0.0 | 137.8 | 137.8 | [6.38, 30.427, 12.101] | True | - |
+| 9254775 | 2 | flare | 2 | 0.0 | 0.0 | 91.3 | 91.3 | [11.044, 6.651, 12.246] | True | - |
+| 9254798 | 1 | shm_hash | 0 | 19.6 | 20.1 | 95.0 | 134.7 | [5.88, 4.779, 10.912] | True | - |
+| 9254798 | 2 | flare | 1 | 0.0 | 0.0 | 91.3 | 91.3 | [14.19, 9.812, 6.549] | True | - |
+| 9254798 | 3 | shm_hash | 2 | 9.8 | 42.7 | 90.1 | 142.6 | [11.071, 5.01, 5.438] | True | - |
+| 9254838 | 1 | flare | 0 | 0.0 | 0.0 | 674.6 | 674.6 | [6.769, 9.727, 12.241] | True | - |
+| 9254838 | 2 | flare | 2 | 0.0 | 0.0 | 120.8 | 120.8 | [24.937, 18.456, 31.044] | True | - |
+| 9254917 | 1 | shm_hash | 0 | 12.0 | 32.3 | 111.3 | 155.7 | [5.512, 5.028, 11.516] | True | - |
+| 9254917 | 2 | flare | 1 | 0.0 | 0.0 | 90.1 | 90.1 | [12.214, 9.734, 6.256] | True | - |
+| 9254917 | 3 | shm_hash | 2 | 13.0 | 18.4 | 88.0 | 119.4 | [9.497, 5.086, 5.433] | True | - |
+
+| source | runs | total s median | min-max | analysis s median | stage s median | total s at pos 1 | total s at pos 2-3 |
+|---|---|---|---|---|---|---|---|
+| flare | 6 | 106.0 | 90.1-674.6 | 106.1 | 0.0 | 406.2 (n=2) | 91.3 (n=4) |
+| shm_hash | 4 | 138.6 | 119.4-155.7 | 92.5 | 26.2 | 145.2 (n=2) | 131.0 (n=2) |
+
+Two deployments failed while staging; the driver bug is fixed. Every node
+ran `mkdir -p` on the shared `well/` directory at the same moment, which
+raced in the shared namespace (EEXIST). The node that lost then ran `cp`
+from the wrong directory. One node now creates the directory, and every
+node checks that it can see it before copying. In job 9254838 the
+clio-core runtimes logged "a peer held this node dead", and the
+`shm_hash` mount timed out on all three nodes. In the same window the
+first /flare run lost 197–581 s per node outside the analysis itself (its
+analysis took 80–93 s per node). Later deployments in that job ran
+normally, so its positions 1 and 2 are a system disturbance, not results.
+
+Where the first-run cost goes (time on each node outside `well_verify`
+itself, mostly starting Python from the venv on /flare):
+
+| run | position 1 | positions 2–3 |
+|---|---|---|
+| /flare, job 9254775 | 12.1 s | 0.3 s |
+| `shm_hash`, job 9254798 | 5.0 s | 0.4 s |
+| `shm_hash`, job 9254917 | 21.4 s | 0.6 s |
+| /flare, job 9254838 (disturbed) | 197–581 s | 0.4 s |
+
+### Conclusions
+
+- **Most of the first-run cost is starting Python, not reading data.** On
+  a node's first run in a job, start-up takes 5–21 s; later runs start in
+  about 0.4 s. It hits whichever source runs first, clio-fs included. The
+  "cold /flare" cost in the repeats (118.5 against 82.6 s) was mostly this
+  start-up, plus one node reading slowly.
+- **Uncached /flare costs about 8 s.** With Python warm, /flare reading
+  shares a node has not read before takes 90.1–91.3 s (3 clean runs),
+  against 82.6 s warm.
+- **Uncached /flare beats clio-fs end to end.** At the same positions,
+  `shm_hash` analyses in 88.0–90.1 s, only 1–3 s faster than uncached
+  /flare. Bringing it up and staging cost 31–52 s more, so its totals are
+  119–143 s against 90–91 s.
+- **clio-fs pays off only for repeated reads.** It needs to save about
+  30–50 s, which takes at least several analysis passes over the staged
+  data, and warm /flare (82.6 s) is faster per pass anyway.
+
+## shm cache size (2026-12-23)
+
+The same three later jobs (9254798, 9254838, 9254917) end with
+`shm_hash` and `filesystem` deployments using the default 8 GB shm cache
+and a 32 GB one (`<backend>:3@<GB>`), in alternating order. Each node
+stores about 9 GB of data, which does not fit in 8 GB but fits in 32 GB.
+Every node has read all the data from /flare by then, so staging starts
+equally warm for all of them.
+
+| backend | cache | runs | analysis s (each) | median | slowest node read s | up s median | stage GB/s median |
+|---|---|---|---|---|---|---|---|
+| `shm_hash` | 8 GB | 2 | 88.1, 88.3 | 88.2 | 9.8–9.9 | 9.8 | 1.75 |
+| `shm_hash` | 32 GB | 3 | 84.8, 85.4, 84.2 | 84.8 | 6.1–6.8 | 17.9 | 1.76 |
+| `filesystem` | 8 GB | 3 | 94.5, 97.2, 93.6 | 94.5 | 14.8–16.6 | 9.8 | 2.32 |
+| `filesystem` | 32 GB | 3 | 87.2, 84.3, 86.0 | 86.0 | 6.6–8.2 | 17.3 | 2.23 |
+
+The third `shm_hash` 8 GB deployment failed in the staging race described
+above.
+
+- **A cache that holds the node's share speeds up the analysis.** 32 GB
+  cuts the analysis by 3.4 s (4%) for `shm_hash` and 8.5 s (9%) for
+  `filesystem`, because the slowest node's reads drop from 10–17 s to
+  6–8 s. With it, the two backends come out alike (84.8 and 86.0 s), within
+  2–4 s of warm /flare (82.6 s, measured on other nodes).
+- **A bigger cache takes longer to bring up.** Up takes about 17.5 s
+  instead of 9.8 s, which uses up the `shm_hash` gain in a single pass.
+  Staging speed does not change.
+
 ## Next
 
-- A cold-cache comparison done on purpose: a first-touch /flare read on
-  fresh nodes against stage + read from clio-fs, repeated on new
-  allocations, since each job gets only one cold /flare run.
-- A larger shm cache (`CLIO_FS_SUITE_SHM_CACHE_GB`, 8 GB by default).
+- Start Python from node-local storage, so the first-run start-up stops
+  hiding in the first measurement.
+- Several analysis passes over one staged clio-fs, to find where it starts
+  to beat /flare.
 - Why `single_fs` needs more than 32 GB of RAM tier for 26.5 GB.
